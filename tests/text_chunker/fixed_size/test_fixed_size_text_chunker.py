@@ -47,3 +47,17 @@ class TestFixedSizeTextChunker:
         text = "abcdefghij"
         chunks = chunker.chunk(text).get_all_text()
         assert chunks == ["abcde", "defgh", "ghij"]
+
+
+@pytest.mark.parametrize("overlap_ratio", [0, 0.4], ids=["no_overlap", "overlap"])
+def test_chunks_reconstruct_input(overlap_ratio):
+    text = "  First  sentence.\n\nSecond, café 世界. Last words.  "
+    chunker = FixedSizeTextChunker(
+        chunk_size=3,
+        size_estimator=WordSizeEstimator(),
+        overlap_ratio=overlap_ratio,
+    )
+    chunks = chunker.chunk(text)
+    assert "".join(chunk.content.text for chunk in chunks) == text
+    if overlap_ratio == 0:
+        assert "".join(chunks.get_all_text()) == text

@@ -1,6 +1,8 @@
+import pytest
 
 
 from chunkipy.size_estimators import BaseSizeEstimator
+from chunkipy.size_estimators.word_size_estimator import WordSizeEstimator
 from chunkipy.size_estimators.char_size_estimator import CharSizeEstimator
 from chunkipy.text_chunker import RecursiveTextChunker
 from chunkipy.text_splitters import SeparatorTextSplitter
@@ -23,7 +25,6 @@ class SpaceAndDotTextSplitter(SeparatorTextSplitter):
 
 
 class TestRecursiveTextChunker:
-
     def test_chunk_short_text_char_estimator(self):
         # when tokens=False (default), it uses CharSizeEstimator by default
         text_chunker = RecursiveTextChunker(chunk_size=100, size_estimator=CharSizeEstimator())
@@ -54,7 +55,7 @@ class TestRecursiveTextChunker:
         expected_chunks = [" ".join(["This is a very long text."] * 4) + " ",
                            " ".join(["This is a very long text."] * 4) + " ",
                            " ".join(["This is a very long text."] * 4) + " ",
-                           " ".join(["This is a very long text."] * 4)]
+                           " ".join(["This is a very long text."] * 4) + " "]
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
         assert expected_chunks == chunks_text
@@ -117,7 +118,7 @@ class TestRecursiveTextChunker:
         expected_chunks = [
             'In this unit test, we are evaluating the overlapping functionality. This is a feature of the TextChunker class, which is important for a proper context keeping. The goal is to ensure that overlapping chunks are generated correctly. For this purpose, ',
             'we have chosen a long text that exceeds 100 tokens. By setting the overlap_percent to 0.4, we expect the generated chunks to have an overlap of approximately 40%. This will help us verify the effectiveness of the overlapping feature. The TextChunker class should be able to handle this scenario and ',
-            "help us verify the effectiveness of the overlapping feature. The TextChunker class should be able to handle this scenario and produce the expected results. Let's proceed with running the test and asserting the generated chunks for proper overlap."
+            "help us verify the effectiveness of the overlapping feature. The TextChunker class should be able to handle this scenario and produce the expected results. Let's proceed with running the test and asserting the generated chunks for proper overlap. "
         ]
         
         # Generate chunks with overlapping
@@ -146,10 +147,23 @@ class TestRecursiveTextChunker:
         expected_chunks = [
             'In this unit test, we are evaluating the overlapping functionality. This is a feature of the TextChunker class, which is important for a proper context keeping. The goal is to ensure that overlapping chunks are generated correctly. For this purpose, ',
             'we have chosen a long text that exceeds 100 tokens. By setting the overlap_percent to 0.3, we expect the generated chunks to have an overlap of approximately 30%. This will help us verify the effectiveness of the overlapping feature. The TextChunker class should be able to handle this scenario and ',         
-            "of the overlapping feature. The TextChunker class should be able to handle this scenario and produce the expected results. Let's proceed with running the test and asserting the generated chunks for proper overlap."
+            "of the overlapping feature. The TextChunker class should be able to handle this scenario and produce the expected results. Let's proceed with running the test and asserting the generated chunks for proper overlap. "
         ]
 
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
         assert expected_chunks == chunks_text
 
+
+@pytest.mark.parametrize("overlap_ratio", [0, 0.4], ids=["no_overlap", "overlap"])
+def test_chunks_reconstruct_input(overlap_ratio):
+    text = "  First  sentence.\n\nSecond, café 世界. Last words.  "
+    chunker = RecursiveTextChunker(
+        chunk_size=3,
+        size_estimator=WordSizeEstimator(),
+        overlap_ratio=overlap_ratio,
+    )
+    chunks = chunker.chunk(text)
+    assert "".join(chunk.content.text for chunk in chunks) == text
+    if overlap_ratio == 0:
+        assert "".join(chunks.get_all_text()) == text

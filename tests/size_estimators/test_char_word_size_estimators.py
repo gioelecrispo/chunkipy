@@ -14,3 +14,8 @@ class TestWordSizeEstimator:
         estimator = WordSizeEstimator()
         text = "This is a test."
         assert estimator.estimate_size(text) == 4  # 4 words
+
+    def test_segments_reconstruct_input(self):
+        estimator = WordSizeEstimator()
+        text = "  first  café\t世界\nsecond  "
+        assert "".join(estimator.segment(text)) == text
