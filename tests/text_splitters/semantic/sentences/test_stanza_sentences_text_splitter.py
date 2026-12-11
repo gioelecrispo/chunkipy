@@ -1,4 +1,4 @@
-import unittest
+import pytest
 from unittest.mock import MagicMock
 from chunkipy.text_splitters.semantic.sentences.stanza_sentence_text_splitter import StanzaSentenceTextSplitter
 
@@ -12,8 +12,9 @@ class FakeStanzaSentenceTextSplitter(StanzaSentenceTextSplitter):
         return self._test_stanza_components
 
 
-class TestStanzaSentenceTextSplitter(unittest.TestCase):
-    def setUp(self):
+class TestStanzaSentenceTextSplitter:
+    @pytest.fixture(autouse=True)
+    def setup(self):
         # Shared fakes injected via constructor — no monkey patching needed
         self.mock_langdetect = MagicMock()
         self.mock_download_method = MagicMock()
@@ -39,7 +40,7 @@ class TestStanzaSentenceTextSplitter(unittest.TestCase):
         text = "Hello world. How are you?"
         result = self.splitter._split(text)
 
-        self.assertEqual(result, ["Hello world. ", "How are you? "])
+        assert result == ["Hello world. ", "How are you? "]
         self.mock_langdetect.detect.assert_called_once_with(text)
         self.mock_pipeline_cls.assert_called_once_with(
             lang="en", processors="tokenize", download_method="reuse"
@@ -60,7 +61,7 @@ class TestStanzaSentenceTextSplitter(unittest.TestCase):
         text = "Ciao mondo. Come stai?"
         result = self.splitter._split(text)
 
-        self.assertEqual(result, ["Ciao mondo. ", "Come stai? "])
+        assert result == ["Ciao mondo. ", "Come stai? "]
         self.mock_langdetect.detect.assert_called_once_with(text)
         self.mock_pipeline_cls.assert_called_once_with(
             lang="it", processors="tokenize", download_method="reuse"
@@ -75,7 +76,7 @@ class TestStanzaSentenceTextSplitter(unittest.TestCase):
         self.mock_langdetect.detect.return_value = "en"
 
         result = self.splitter._split("")
-        self.assertEqual(result, [])
+        assert result == []
 
 
 

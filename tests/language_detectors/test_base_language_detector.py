@@ -1,14 +1,14 @@
-import unittest
+import pytest
 
 from chunkipy.language_detectors import BaseLanguageDetector
 
 
-class TestBaseLanguageDetector(unittest.TestCase):
+class TestBaseLanguageDetector:
     def test_abstract_detector_cannot_be_instantiated(self):
         class DummyLanguageDetector(BaseLanguageDetector):
             pass
 
-        with self.assertRaises(TypeError):
+        with pytest.raises(TypeError):
             DummyLanguageDetector()
 
     def test_validate_text_rejects_none_and_non_string(self):
@@ -18,9 +18,9 @@ class TestBaseLanguageDetector(unittest.TestCase):
                 return "en"
 
         detector = ConcreteDetector()
-        with self.assertRaises(TypeError):
+        with pytest.raises(TypeError):
             detector.detect(None)
-        with self.assertRaises(TypeError):
+        with pytest.raises(TypeError):
             detector.detect(123)
 
     def test_detect_not_implemented_branch_is_raised_when_super_called(self):
@@ -28,5 +28,5 @@ class TestBaseLanguageDetector(unittest.TestCase):
             def detect(self, text: str) -> str:
                 return super().detect(text)
 
-        with self.assertRaises(NotImplementedError):
+        with pytest.raises(NotImplementedError):
             SuperCallingDetector().detect("text")
