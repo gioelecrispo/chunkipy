@@ -33,6 +33,10 @@ class WordSizeEstimator(BaseSizeEstimator):
         Yields:
             str: A segment, representing of a word for estimation.
         """
+        start = 0
         for match in re.finditer(WORD_REGEX, text):
-            yield match.group()
+            yield text[start:match.end()]
+            start = match.end()
+        if start < len(text):
+            yield text[start:]
 

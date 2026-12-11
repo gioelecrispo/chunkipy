@@ -20,8 +20,10 @@ class SeparatorTextSplitter(BaseTextSplitter):
     @override
     def _split(self, text: str) -> List[str]:
         text_pieces = text.split(self.separator)
-        text_pieces = [t + self.separator for t in text_pieces if t != ' ' and t != '']
-        text_pieces[-1] = text_pieces[-1][:-len(self.separator)]
+        for i in range(len(text_pieces) - 1):
+            text_pieces[i] += self.separator
+        if not text_pieces[-1]:
+            text_pieces.pop()
         return text_pieces
 
 
