@@ -1,8 +1,8 @@
-import unittest
+import pytest
 from chunkipy.text_splitters import SemicolonTextSplitter, CommaTextSplitter, WordTextSplitter, NewlineTextSplitter, FullStopTextSplitter
 
 
-class TestTextSplitter(unittest.TestCase):
+class TestTextSplitter:
     def test_split_text_by_delimiter(self):
         splitter = WordTextSplitter()
         text = "This is a test"
@@ -18,9 +18,8 @@ class TestTextSplitter(unittest.TestCase):
     def test_split_text_empty_string(self):
         splitter = WordTextSplitter()
         text = ""
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             splitter.split(text)
-            self.fail("Expected ValueError not raised.")
 
     def test_split_text_no_delimiter_in_text(self):
         splitter = CommaTextSplitter()

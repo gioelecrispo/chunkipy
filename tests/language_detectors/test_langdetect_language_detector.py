@@ -1,4 +1,4 @@
-import unittest
+import pytest
 from unittest.mock import MagicMock
 
 from chunkipy.language_detectors import LangdetectLanguageDetector
@@ -12,7 +12,7 @@ class FakeLangdetectLanguageDetector(LangdetectLanguageDetector):
         return self._test_langdetect_module
 
 
-class TestLangdetectLanguageDetector(unittest.TestCase):
+class TestLangdetectLanguageDetector:
     def test_detect_uses_injected_module(self):
         mock_langdetect = MagicMock()
         mock_langdetect.detect.return_value = "it"
@@ -20,11 +20,11 @@ class TestLangdetectLanguageDetector(unittest.TestCase):
 
         result = detector.detect("Questo testo e scritto in italiano.")
 
-        self.assertEqual(result, "it")
+        assert result == "it"
         mock_langdetect.detect.assert_called_once_with("Questo testo e scritto in italiano.")
 
     def test_detect_rejects_empty_text(self):
         detector = FakeLangdetectLanguageDetector(langdetect_module=MagicMock())
 
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             detector.detect("   ")

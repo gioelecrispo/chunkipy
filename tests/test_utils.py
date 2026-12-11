@@ -1,10 +1,9 @@
-import unittest
 import pytest
 from chunkipy import utils
 import math
 
 
-class TestUtils(unittest.TestCase):
+class TestUtils:
     def test_format_instructions(self):
         extra = "foo"
         package_name = "bar"

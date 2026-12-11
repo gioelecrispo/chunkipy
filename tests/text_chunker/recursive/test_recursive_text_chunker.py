@@ -1,4 +1,3 @@
-import unittest
 
 
 from chunkipy.size_estimators import BaseSizeEstimator
@@ -23,7 +22,7 @@ class SpaceAndDotTextSplitter(SeparatorTextSplitter):
 
 
 
-class TestRecursiveTextChunker(unittest.TestCase):
+class TestRecursiveTextChunker:
 
     def test_chunk_short_text_char_estimator(self):
         # when tokens=False (default), it uses CharSizeEstimator by default
@@ -31,7 +30,7 @@ class TestRecursiveTextChunker(unittest.TestCase):
         text = "This is a short text."
         expected_chunks = ["This is a short text."]
         chunks_text = text_chunker.chunk(text).get_all_text()
-        self.assertEqual(chunks_text, expected_chunks)
+        assert chunks_text == expected_chunks
     
     def test_chunk_short_text_word_estimator(self):
         # when tokens=True, it uses WordSizeEstimator by default
@@ -39,7 +38,7 @@ class TestRecursiveTextChunker(unittest.TestCase):
         text = "This is a short text."
         expected_chunks = ["This is a short text."]
         chunks_text = text_chunker.chunk(text).get_all_text()
-        self.assertEqual(chunks_text, expected_chunks)
+        assert chunks_text == expected_chunks
 
     def test_chunk_text_char_estimator(self):
         # when tokens=False, it uses CharSizeEstimator by default
@@ -47,7 +46,7 @@ class TestRecursiveTextChunker(unittest.TestCase):
         text = "This is a short text. This is another phrase."
         expected_chunks = ["This is a short text. This is ", "another phrase."]
         chunks_text = text_chunker.chunk(text).get_all_text()
-        self.assertEqual(chunks_text, expected_chunks)
+        assert chunks_text == expected_chunks
 
     def test_chunk_long_text(self):
         text_chunker = RecursiveTextChunker(chunk_size=105, size_estimator=CharSizeEstimator())
@@ -58,7 +57,7 @@ class TestRecursiveTextChunker(unittest.TestCase):
                            " ".join(["This is a very long text."] * 4)]
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
-        self.assertEqual(expected_chunks, chunks_text)
+        assert expected_chunks == chunks_text
 
     def test_chunk_tokenized_short_text(self):
         text_chunker = RecursiveTextChunker(chunk_size=5)  # using default WordSizeEstimator as size_estimator
@@ -66,7 +65,7 @@ class TestRecursiveTextChunker(unittest.TestCase):
         expected_chunks = ['This is a tokenized text.']
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
-        self.assertEqual(expected_chunks, chunks_text)
+        assert expected_chunks == chunks_text
 
     def test_chunk_tokenized_text(self):
         text_chunker = RecursiveTextChunker(chunk_size=5)
@@ -75,7 +74,7 @@ class TestRecursiveTextChunker(unittest.TestCase):
                            'This is another phrase.']
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
-        self.assertEqual(expected_chunks, chunks_text)
+        assert expected_chunks == chunks_text
 
     def test_chunk_tokenized_text_custom_split_strategy(self):
         text_splitters = [SpaceAndDotTextSplitter()]
@@ -84,7 +83,7 @@ class TestRecursiveTextChunker(unittest.TestCase):
         expected_chunks = ["This is a custom split strategy text .", " The separator is space and dot."]
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
-        self.assertEqual(expected_chunks, chunks_text)
+        assert expected_chunks == chunks_text
 
     def test_chunk_tokenized_text_custom_tokenizer_and_custom_split_strategy(self):
         text_splitters = [DashTextSplitter()]
@@ -95,13 +94,13 @@ class TestRecursiveTextChunker(unittest.TestCase):
         expected_chunks = ["This-is-", "a-custom-", "tokenized-text."]
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
-        self.assertEqual(expected_chunks, chunks_text)
+        assert expected_chunks == chunks_text
 
     def test_overlapping_less_than_max(self):
         # Initialize TextChunker with overlap_ratio
         text_chunker = RecursiveTextChunker(50, overlap_ratio=0.4)  # using default WordSizeEstimator as size_estimator
 
-        self.assertEqual(text_chunker.overlap_size, 20)
+        assert text_chunker.overlap_size == 20
 
         # Set up test input
         text = "In this unit test, we are evaluating the overlapping functionality. " \
@@ -124,13 +123,13 @@ class TestRecursiveTextChunker(unittest.TestCase):
         # Generate chunks with overlapping
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
-        self.assertEqual(expected_chunks, chunks_text)
+        assert expected_chunks == chunks_text
 
     def test_overlapping(self):
         # Initialize TextChunker with overlap_ratio = 0.3
         text_chunker = RecursiveTextChunker(50, overlap_ratio=0.3)  # using default WordSizeEstimator as size_estimator
 
-        self.assertEqual(text_chunker.overlap_size, 15)
+        assert text_chunker.overlap_size == 15
 
         # Set up test input
         text = "In this unit test, we are evaluating the overlapping functionality. " \
@@ -152,5 +151,5 @@ class TestRecursiveTextChunker(unittest.TestCase):
 
         chunks = text_chunker.chunk(text)
         chunks_text = chunks.get_all_text()
-        self.assertEqual(expected_chunks, chunks_text)
+        assert expected_chunks == chunks_text
 

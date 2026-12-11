@@ -1,4 +1,4 @@
-import unittest
+import pytest
 from unittest.mock import MagicMock
 from chunkipy.utils import MissingDependencyError
 
@@ -16,9 +16,10 @@ class FakeSpacySentenceTextSplitter(SpacySentenceTextSplitter):
         return self._spacy_dependency
 
 
-class TestSpacySentenceTextSplitter(unittest.TestCase):
+class TestSpacySentenceTextSplitter:
 
-    def setUp(self):
+    @pytest.fixture(autouse=True)
+    def setup(self):
         self.example_text = "This is the first sentence. Here is another one!"
 
         # Shared fakes injected via constructor — no monkey patching needed
@@ -42,19 +43,19 @@ class TestSpacySentenceTextSplitter(unittest.TestCase):
         ]
 
         result = self.splitter._split(self.example_text)
-        self.assertEqual(result, ["This is the first sentence. ", "Here is another one! "])
+        assert result == ["This is the first sentence. ", "Here is another one! "]
 
-    def test_load_model_unsupported_language(self):
-        with self.assertLogs(level="WARNING") as caplog:
+    def test_load_model_unsupported_language(self, caplog):
+        with caplog.at_level("WARNING"):
             model = self.splitter._load_model("fr")
-        self.assertIn("Defaulting to 'en'", "".join(caplog.output))
-        self.assertEqual(model, self.mock_model)
+        assert "Defaulting to 'en'" in caplog.text
+        assert model == self.mock_model
 
     def test_load_model_missing_spacy_model(self):
         self.mock_spacy.load.side_effect = OSError("Model not found")
-        with self.assertRaises(MissingDependencyError) as excinfo:
+        with pytest.raises(MissingDependencyError) as excinfo:
             self.splitter._load_model("en")
-        self.assertIn("python -m spacy download en_core_web_sm", str(excinfo.exception))
+        assert "python -m spacy download en_core_web_sm" in str(excinfo.value)
 
     def test_split_with_custom_models_map(self):
         models_map = {"it": "it_core_news_sm"}
@@ -67,4 +68,4 @@ class TestSpacySentenceTextSplitter(unittest.TestCase):
         self.mock_model.return_value.sents = [MagicMock(text="Ciao mondo.")]
 
         result = splitter._split("Ciao mondo.")
-        self.assertEqual(result, ["Ciao mondo. "])
+        assert result == ["Ciao mondo. "]

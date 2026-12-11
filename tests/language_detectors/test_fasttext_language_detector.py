@@ -1,4 +1,4 @@
-import unittest
+import pytest
 from unittest.mock import MagicMock
 
 from chunkipy.language_detectors import FastTextLanguageDetector
@@ -13,7 +13,7 @@ class FakeFastTextLanguageDetector(FastTextLanguageDetector):
         return self._test_fasttext_module
 
 
-class TestFastTextLanguageDetector(unittest.TestCase):
+class TestFastTextLanguageDetector:
     def test_init_loads_model_from_module(self):
         mock_fasttext = MagicMock()
         mock_model = MagicMock()
@@ -24,7 +24,7 @@ class TestFastTextLanguageDetector(unittest.TestCase):
             fasttext_module=mock_fasttext,
         )
 
-        self.assertIs(detector.model, mock_model)
+        assert detector.model is mock_model
         mock_fasttext.load_model.assert_called_once_with("/tmp/lid.176.bin")
 
     def test_detect_normalizes_fasttext_label(self):
@@ -39,7 +39,7 @@ class TestFastTextLanguageDetector(unittest.TestCase):
 
         result = detector.detect("This text is written in English.")
 
-        self.assertEqual(result, "en")
+        assert result == "en"
         mock_model.predict.assert_called_once_with("This text is written in English.", k=1)
 
     def test_detect_raises_when_no_labels_are_returned(self):
@@ -52,15 +52,15 @@ class TestFastTextLanguageDetector(unittest.TestCase):
             fasttext_module=mock_fasttext,
         )
 
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             detector.detect("text")
 
     def test_init_rejects_invalid_model_path(self):
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             FastTextLanguageDetector(model_path="")
 
     def test_init_rejects_invalid_label_prefix_type(self):
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             FastTextLanguageDetector(model_path="/tmp/lid.176.bin", label_prefix=123)
 
     def test_detect_returns_label_when_prefix_does_not_match(self):
@@ -74,4 +74,4 @@ class TestFastTextLanguageDetector(unittest.TestCase):
         )
 
         result = detector.detect("text")
-        self.assertEqual(result, "lang_en")
+        assert result == "lang_en"
