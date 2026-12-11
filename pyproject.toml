@@ -1,6 +1,6 @@
 [project]
 name = "chunkipy"
-version = "1.2.0"
+version = "1.2.1"
 description = "Chunkipy is an easy-to-use library for chunking text based on the size estimator function you provide."
 readme = "README.md"
 license = "MIT"
